@@ -146,6 +146,7 @@ class Color(Enum):
 
 REQUIRED_SETTINGS = [
     'play_audio',
+    'update_local_changes',
     'move_can_be_admin',
     'current_game',
     'enforce_minimum',
