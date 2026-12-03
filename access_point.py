@@ -4,6 +4,7 @@ import shutil
 import subprocess
 import threading
 import time
+import hotspot_fallback
 import runtime_platform
 
 APP_DIR = Path(__file__).resolve().parent
@@ -23,7 +24,7 @@ class AccessPoint:
                 supported = (runtime_platform.is_linux() and
                              all((APP_DIR / name).is_file() for name in
                                  ('enable_ap.sh', 'disable_ap.sh', 'apfiles/joustmania.conf')))
-                state = {'enabled': None, 'available': False, 'supported': supported,
+                state = {'enabled': None, 'automatic': False, 'available': False, 'supported': supported,
                          'reason': 'Use your operating system network settings for hotspot sharing. '
                                    'A hotspot is not needed for controller pairing or localhost.'}
                 if supported and shutil.which('nmcli'):
@@ -32,7 +33,9 @@ class AccessPoint:
                             ['nmcli', '-t', '-f', 'NAME', 'connection', 'show', '--active'],
                             capture_output=True, text=True, check=True, timeout=2,
                         )
-                        state.update(enabled='Hotspot' in result.stdout.splitlines(), available=True)
+                        enabled = hotspot_fallback.HOTSPOT_PROFILE in result.stdout.splitlines()
+                        state.update(enabled=enabled, available=True,
+                                     automatic=enabled and not hotspot_fallback.manual_hotspot_requested())
                     except (OSError, subprocess.SubprocessError):
                         pass
                 self.cached = state

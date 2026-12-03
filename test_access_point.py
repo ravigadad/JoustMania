@@ -26,6 +26,17 @@ class AccessPointTest(unittest.TestCase):
         self.assertEqual(run.call_count, 2)  # Polling is cached.
 
     @mock.patch.object(access_point.shutil, 'which', return_value='/usr/bin/nmcli')
+    @mock.patch.object(access_point.subprocess, 'run')
+    def test_status_says_whether_the_service_started_the_hotspot(self, run, which):
+        run.return_value.stdout = 'Hotspot\n'
+        for requested, automatic in ((False, True), (True, False)):
+            with mock.patch.object(access_point.hotspot_fallback, 'manual_hotspot_requested', return_value=requested):
+                self.assertEqual(access_point.AccessPoint().status()['automatic'], automatic)
+        run.return_value.stdout = 'Home Wi-Fi\n'
+        with mock.patch.object(access_point.hotspot_fallback, 'manual_hotspot_requested', return_value=False):
+            self.assertFalse(access_point.AccessPoint().status()['automatic'])
+
+    @mock.patch.object(access_point.shutil, 'which', return_value='/usr/bin/nmcli')
     @mock.patch.object(access_point.subprocess, 'run', side_effect=subprocess.TimeoutExpired('nmcli', 2))
     def test_failed_status_is_unknown_not_disabled(self, run, which):
         state = access_point.AccessPoint().status()
@@ -89,6 +100,14 @@ class AccessPointWebTest(unittest.TestCase):
             self.assertIn(b'joustpass', response.data)
             response = self.client.get('/debug/data')
             self.assertTrue(response.json['access_point']['enabled'])
+
+    @mock.patch.object(webui, 'access_point')
+    @mock.patch.object(webui.bluetooth_diagnostics, 'get_adapters', return_value=[])
+    def test_debug_page_says_when_the_hotspot_started_automatically(self, adapters, control):
+        control.status.return_value = {'enabled': True, 'automatic': True, 'available': True,
+                                       'busy': False, 'error': ''}
+        with mock.patch.object(self.ui, '_controller_debug_data', return_value=[]):
+            self.assertIn(b'Enabled automatically', self.client.get('/debug').data)
 
 
 if __name__ == '__main__':

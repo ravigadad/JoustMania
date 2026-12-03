@@ -255,7 +255,7 @@ Web Interface
 The **System Debug** page includes controller role controls, application and
 Bluetooth reset buttons, and an **Enable/Disable Wi-Fi Hotspot** button. Hotspot
 status comes from NetworkManager and shows whether the hotspot is currently
-active. Changes show progress or errors and may disconnect the browser while
+active, and whether the Pi started it automatically. Changes show progress or errors and may disconnect the browser while
 the Pi switches Wi-Fi networks. The shell commands below remain available.
 
 Joustmania can also be controlled via a web browser on your laptop or smartphone. If your Pi is on a network, use the IP address of your Pi (for example, http://192.168.1.xxx/), or its name followed by `.local` (for example, http://raspberrypi.local/). Alternatively, you can turn your Pi in to an access point and connect your device directly to it. To enable this, run the command
