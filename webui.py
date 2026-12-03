@@ -16,6 +16,7 @@ import logging
 import runtime_platform
 import bluetooth_diagnostics
 import windows_pairing
+import hotspot_fallback
 from access_point import access_point
 from internal_bluetooth import internal_bluetooth
 from system_power import request_system_power
@@ -65,6 +66,11 @@ class MultiCheckboxField(SelectMultipleField):
     option_widget = widgets.CheckboxInput()
 
 
+HOTSPOT_FALLBACK_WAIT_CHOICES = [
+    (30, '30 seconds'), (60, '1 minute'), (90, '90 seconds'), (120, '2 minutes'),
+    (180, '3 minutes'), (300, '5 minutes'), (600, '10 minutes'),
+]
+
 class SettingsForm(Form):
     move_can_be_admin = BooleanField('Allow Move to change settings')
     play_instructions = BooleanField('Play instructions before game start')
@@ -80,6 +86,8 @@ class SettingsForm(Form):
     random_teams = BooleanField('Randomize teams each round')
     force_all_start = BooleanField('When force starting start with all or only those who pushed trigger')
     random_team_size = SelectField('size of random teams',choices=[(2,'2'),(3,'3'),(4,'4'),(5,'5'),(6,'6')],coerce=int)
+    hotspot_fallback_wait_seconds = SelectField('Start the Wi-Fi hotspot after this long without a Wi-Fi network',
+        choices=HOTSPOT_FALLBACK_WAIT_CHOICES, coerce=int, default=hotspot_fallback.DEFAULT_FALLBACK_WAIT_SECONDS)
 
 class WebUI():
     def __init__(self, command_queue=Queue(), ns=None, controller_manager_instance=None, exit_event=None):
@@ -579,9 +587,11 @@ class WebUI():
                 red_on_kill = self.ns.settings['red_on_kill'],
                 random_team_size = self.ns.settings['random_team_size'],
                 force_all_start = self.ns.settings['force_all_start'],
+                hotspot_fallback_wait_seconds = self.ns.settings.get(hotspot_fallback.FALLBACK_WAIT_SETTING),
                 color_lock_choices = temp_colors
             )
-            return render_template('settings.html', form=settingsForm, settings=self.ns.settings)
+            return render_template('settings.html', form=settingsForm, settings=self.ns.settings,
+                                   hotspot_supported=access_point.status()['supported'])
 
     def web_settings_update(self,web_settings):
         colors_are_good = True

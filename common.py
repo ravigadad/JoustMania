@@ -2,10 +2,12 @@ from enum import Enum, Flag, IntEnum
 import psmoveapi
 import time
 import logging
+import hotspot_fallback
+import settings_path
 
 logger = logging.getLogger(__name__)
 
-SETTINGSFILE = 'joustsettings.yaml'
+SETTINGSFILE = settings_path.SETTINGS_FILE
 
 def lerp(a, b, p):
     return a * (1 - p) + b * p
@@ -159,4 +161,5 @@ REQUIRED_SETTINGS = [
     'menu_voice',
     'random_team_size',
     'force_all_start',
+    hotspot_fallback.FALLBACK_WAIT_SETTING,
 ]

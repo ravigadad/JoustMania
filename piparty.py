@@ -45,6 +45,7 @@ import common, colors, webui
 from colors import Colors
 from common import Button, Games, Status, Sensitivity
 import yaml
+import hotspot_fallback
 import time, random, os.path
 from datetime import datetime
 from piaudio import Music, Audio, InitAudio, speak
@@ -948,6 +949,7 @@ class Menu():
             'color_lock': False,
             'random_team_size': 4,
             'force_all_start':False,
+            hotspot_fallback.FALLBACK_WAIT_SETTING: hotspot_fallback.DEFAULT_FALLBACK_WAIT_SECONDS,
             'color_lock_choices':{
                 2: ['Magenta','Green'],
                 3: ['Orange','Turquoise','Purple'],

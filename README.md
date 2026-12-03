@@ -258,16 +258,24 @@ status comes from NetworkManager and shows whether the hotspot is currently
 active. Changes show progress or errors and may disconnect the browser while
 the Pi switches Wi-Fi networks. The shell commands below remain available.
 
-Joustmania can also be controlled via a web browser on your laptop or smartphone. If your Pi is on a network, use the IP address of your Pi (for example, http://192.168.1.xxx/). Alternatively, you can turn your Pi in to an access point and connect your device directly to it. To enable this,  run the command
+Joustmania can also be controlled via a web browser on your laptop or smartphone. If your Pi is on a network, use the IP address of your Pi (for example, http://192.168.1.xxx/), or its name followed by `.local` (for example, http://raspberrypi.local/). Alternatively, you can turn your Pi in to an access point and connect your device directly to it. To enable this, run the command
 ```
 sudo ./enable_ap.sh
 ```
-Note that this disables normal Wi-Fi on the Pi, the ethernet connection should still work however. The default SSID is "JoustMania" and the default password is "joustpass";
+Note that this disables normal Wi-Fi on the Pi, the ethernet connection should still work however. The default SSID is "JoustMania" and the default password is "joustpass". A hotspot turned on this way, or with the button, stays on across reboots until it is turned off.
 
 To connect to the game, go to http://joust.mania in your web browser, you may have to disable LTE on mobile. To disable the access point and restore Wi-Fi, run the command
 ```
 sudo ./disable_ap.sh
 ```
+
+### Automatic hotspot
+
+When the Pi has had no Wi-Fi connection for 90 seconds (a choice on the Settings page), at boot or later, it starts the JoustMania hotspot by itself, so the web interface can be reached wherever the Pi is. While that hotspot is up, the Pi looks for its saved Wi-Fi networks every 5 minutes. When it sees one, it stops the hotspot and joins that network, and if joining fails it starts the hotspot again. Phones on the hotspot lose the web interface when the Pi switches networks. Each check is a Wi-Fi scan, which can delay or drop the hotspot's traffic for a second or two. Controllers use Bluetooth and are not affected.
+
+A phone's hotspot works like any other saved network: save it on the Pi (for example with `sudo nmtui`), and the Pi joins it whenever it is on and in range.
+
+The `joustmania-hotspot` systemd service does this, separately from the game, so it keeps working when the game is stopped. `setup.sh` installs it, and `journalctl -u joustmania-hotspot` shows what it did.
 
 
 Custom Music

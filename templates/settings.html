@@ -183,6 +183,9 @@ $(document).ready(function(){
         <div class="settings-section">
             {{ form.random_team_size }} {{ form.random_team_size.label }}
         </div>
+        {% if hotspot_supported %}<div class="settings-section">
+            {{ form.hotspot_fallback_wait_seconds }} {{ form.hotspot_fallback_wait_seconds.label }}
+        </div>{% endif %}
         <div class="settings-section">
             <p>
                 Random Mode Game Selection 

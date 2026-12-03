@@ -91,7 +91,14 @@ setup() {
     #change the supervisord directory to our own homename
     #this replaces pi default username in the supervisor joust.conf
     sudo sed -i -e "s|/home/[^/]*\/JoustMania|$HOMEDIR/JoustMania|g" $CONFIG_FILE || exit -1
-    
+
+    #installs the service that starts the Wi-Fi hotspot when no Wi-Fi network is available
+    HOTSPOT_UNIT="/etc/systemd/system/joustmania-hotspot.service"
+    sudo cp $HOMEDIR/JoustMania/conf/systemd/joustmania-hotspot.service $HOTSPOT_UNIT || exit -1
+    sudo sed -i -e "s|/home/[^/]*\/JoustMania|$HOMEDIR/JoustMania|g" $HOTSPOT_UNIT || exit -1
+    sudo systemctl daemon-reload || exit -1
+    sudo systemctl enable joustmania-hotspot.service || exit -1
+
     
     #Use amixer to set sound output to 100% (This looks somewhat broken, potentially remove it)
     #unable to find simple control 'PCM',0

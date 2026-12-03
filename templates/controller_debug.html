@@ -178,7 +178,8 @@ button.role-toggle, button.controller-action { font-size: 14px; line-height: 1.2
         </form>
         <p class="diagnostic-note">Enabling switches the Pi's Wi-Fi to the <strong>JoustMania</strong> hotspot.
         Connect with password <strong>joustpass</strong>, then open <a href="http://joust.mania">http://joust.mania</a>.
-        Disabling lets the Pi reconnect to its saved Wi-Fi network. This page may disconnect when switching networks.</p>
+        Disabling lets the Pi reconnect to a saved Wi-Fi network. If none connects within the wait set on the Settings page (90 seconds by default), the Pi starts the hotspot again by itself.
+        This page may disconnect when switching networks.</p>
         <p id="hotspot-error" role="alert"></p>
     </section>{% else %}<p class="diagnostic-note">{{ access_point.reason }}</p>{% endif %}
     {% if internal_bluetooth.supported|default(true) %}<section aria-labelledby="internal-bt-heading">

@@ -1,0 +1,13 @@
+[Unit]
+Description=Start the JoustMania Wi-Fi hotspot when no Wi-Fi network is available
+Wants=NetworkManager.service
+After=NetworkManager.service
+
+[Service]
+WorkingDirectory=/home/pi/JoustMania
+ExecStart=/home/pi/JoustMania/venv/bin/python3 -u /home/pi/JoustMania/hotspot_fallback.py watch
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
